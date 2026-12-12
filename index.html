@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cierre de Siembra</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f2f5f3;
+      color: #1b261f;
+      padding: 16px;
+    }
+    .box {
+      max-width: 460px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    h1 {
+      margin: 0 0 16px;
+      font-size: 1.25rem;
+      color: #1b5e20;
+    }
+    .campo {
+      margin-bottom: 13px;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 5px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+      border: 1.5px solid #cbd5ce;
+      border-radius: 9px;
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: #1b5e20;
+    }
+    .fila {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    button {
+      width: 100%;
+      margin-top: 8px;
+      padding: 15px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #fff;
+      background: #25d366;
+      border: none;
+      border-radius: 11px;
+      cursor: pointer;
+    }
+    button:active {
+      background: #1eb858;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Cierre de Siembra</h1>
+    <form id="formSiembra">
+      <div class="campo">
+        <label for="empresa">Empresa</label>
+        <input id="empresa" list="dl-empresa" placeholder="Elegir o escribir" required />
+        <datalist id="dl-empresa"></datalist>
+      </div>
+
+      <div class="fila">
+        <div class="campo">
+          <label for="campo">Campo</label>
+          <input id="campo" list="dl-campo" placeholder="Elegir o escribir" required />
+          <datalist id="dl-campo"></datalist>
+        </div>
+        <div class="campo">
+          <label for="lote">Lote</label>
+          <input id="lote" list="dl-lote" placeholder="Ej: Lote 3" required />
+          <datalist id="dl-lote"></datalist>
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="cultivo">Cultivo / Híbrido</label>
+        <input id="cultivo" list="dl-cultivo" placeholder="Elegir o escribir" required />
+        <datalist id="dl-cultivo"></datalist>
+      </div>
+
+      <div class="fila">
+        <div class="campo">
+          <label for="bolsas">Bolsas usadas</label>
+          <input id="bolsas" type="number" step="0.5" min="0" inputmode="decimal" placeholder="0" required />
+        </div>
+        <div class="campo">
+          <label for="sobrantes">Bolsas sobrantes</label>
+          <input id="sobrantes" type="number" step="0.5" min="0" inputmode="decimal" placeholder="0" />
+        </div>
+      </div>
+
+      <div class="campo">
+        <label for="obs">Observaciones</label>
+        <textarea id="obs" rows="2" placeholder="Opcional"></textarea>
+      </div>
+
+      <button type="submit">Enviar por WhatsApp</button>
+    </form>
+  </div>
+
+  <script>
+    const SUGERENCIAS = {
+      empresa: [],
+      campo: [],
+      lote: [],
+      cultivo: []
+    };
+
+    for (const [clave, lista] of Object.entries(SUGERENCIAS)) {
+      const dl = document.getElementById('dl-' + clave);
+      lista.forEach(item => {
+        const op = document.createElement('option');
+        op.value = item;
+        dl.appendChild(op);
+      });
+    }
+
+    document.getElementById('formSiembra').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const fecha = new Date().toLocaleDateString('es-AR');
+      const empresa = document.getElementById('empresa').value.trim();
+      const campo = document.getElementById('campo').value.trim();
+      const lote = document.getElementById('lote').value.trim();
+      const cultivo = document.getElementById('cultivo').value.trim();
+      const bolsas = document.getElementById('bolsas').value.trim() || '0';
+      const sobrantes = document.getElementById('sobrantes').value.trim() || '0';
+      const obs = document.getElementById('obs').value.trim();
+
+      let msg =
+        `Cierre Siembra (${fecha})\n` +
+        `Empresa: ${empresa}\n` +
+        `Campo: ${campo} - Lote: ${lote}\n` +
+        `Cultivo: ${cultivo}\n` +
+        `Bolsas usadas: ${bolsas} | Sobrantes: ${sobrantes}`;
+
+      if (obs) msg += `\nObs: ${obs}`;
+
+      window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+    });
+  </script>
+</body>
+</html>
